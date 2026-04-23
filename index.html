@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebHarvest — Dataset Generator</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+</head>
+
+<body>
+
+    <div class="noise"></div>
+
+    <header>
+        <div class="logo">
+            <span class="logo-icon">⬡</span>
+            <span>WebHarvest</span>
+        </div>
+        <div class="tagline">URL → Dataset in one click</div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Extract any data<br /><em>from any website.</em></h1>
+            <p class="subtitle">Paste a URL, list what you want — get a clean dataset instantly.</p>
+        </section>
+
+        <div class="card form-card">
+            <div class="form-group">
+                <label for="url">Website URL</label>
+                <input type="url" id="url" placeholder="https://books.toscrape.com" autocomplete="off" />
+            </div>
+
+            <div class="form-group">
+                <label for="fields">Fields to extract <span class="hint">one per line</span></label>
+                <textarea id="fields" rows="6"
+                    placeholder="Title&#10;Price&#10;Rating&#10;Description&#10;Image URL&#10;Availability"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group half">
+                    <label>Output format</label>
+                    <div class="toggle-group" id="format-toggle">
+                        <button class="toggle active" data-val="csv">CSV</button>
+                        <button class="toggle" data-val="json">JSON</button>
+                    </div>
+                </div>
+                <div class="form-group half align-end">
+                    <button id="scrape-btn" onclick="runScrape()">
+                        <span id="btn-text">Generate Dataset</span>
+                        <span id="btn-loader" class="hidden">●●●</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="status-bar" class="hidden">
+            <div class="status-inner">
+                <span id="status-icon">⬡</span>
+                <span id="status-msg">Fetching…</span>
+            </div>
+        </div>
+
+        <div id="results" class="hidden">
+            <div class="results-header">
+                <div class="results-meta">
+                    <span id="row-count" class="badge"></span>
+                    <span id="col-count" class="badge"></span>
+                </div>
+                <div class="results-actions">
+                    <button class="action-btn" onclick="downloadFile()">↓ Download</button>
+                    <button class="action-btn" onclick="copyData()">⎘ Copy</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table id="data-table"></table>
+            </div>
+            <pre id="json-view" class="hidden"></pre>
+        </div>
+
+        <div id="error-box" class="hidden">
+            <span class="err-icon">⚠</span>
+            <span id="error-msg"></span>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
