@@ -1,0 +1,12 @@
+{
+  "name": "webharvest-frontend",
+  "private": true,
+  "type": "module",
+  "description": "Static web UI for WebHarvest (no build step).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: http: data:; connect-src 'self'; base-uri 'none'; form-action 'self'"
+    />
+    <title>WebHarvest — Turn any web page into a dataset</title>
+    <meta
+      name="description"
+      content="Paste a link, name the columns you want and download a clean CSV or JSON dataset. No code or CSS selectors required."
+    />
+    <meta name="theme-color" content="#0d0d0d" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Space+Mono:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#extract-form">Skip to the form</a>
+
+    <header class="site-header">
+      <a class="logo" href="./" aria-label="WebHarvest home">
+        <img src="favicon.svg" alt="" width="28" height="28" />
+        <span>WebHarvest</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#how-it-works">How it works</a>
+        <a href="/api/docs" target="_blank" rel="noopener">API</a>
+        <span class="api-status" id="api-status" data-state="checking" role="status">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="api-status-label">Checking…</span>
+        </span>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">Web page → dataset</p>
+        <h1 id="hero-title">Turn any web page into a <em>clean&nbsp;spreadsheet.</em></h1>
+        <p class="lead">
+          Paste a link and name the columns you want. WebHarvest finds the repeating items on the
+          page, such as products, articles or table rows, and fills in each column for you. No
+          code, no CSS selectors.
+        </p>
+      </section>
+
+      <ol class="steps" id="how-it-works" aria-label="How it works">
+        <li>
+          <span class="step-num" aria-hidden="true">1</span>
+          <div><strong>Paste a link</strong><span>Any public page with a list, grid or table.</span></div>
+        </li>
+        <li>
+          <span class="step-num" aria-hidden="true">2</span>
+          <div><strong>Name your columns</strong><span>Plain words like “Title” or “Price”.</span></div>
+        </li>
+        <li>
+          <span class="step-num" aria-hidden="true">3</span>
+          <div><strong>Preview &amp; download</strong><span>Check the table, export CSV or JSON.</span></div>
+        </li>
+      </ol>
+
+      <form class="card form" id="extract-form" novalidate>
+        <div class="form-group">
+          <label for="url-input">Page URL</label>
+          <input
+            id="url-input"
+            name="url"
+            type="url"
+            inputmode="url"
+            autocomplete="url"
+            spellcheck="false"
+            placeholder="https://books.toscrape.com"
+            aria-describedby="url-error"
+            required
+          />
+          <p class="field-error" id="url-error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <label for="field-input" id="fields-label">
+            Columns to extract
+            <span class="label-hint" id="field-count">0 / 20</span>
+          </label>
+          <div class="chip-input" id="chip-input">
+            <ul class="chips" id="field-chips" aria-labelledby="fields-label"></ul>
+            <input
+              id="field-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Type a column name and press Enter"
+              aria-describedby="fields-help fields-error"
+            />
+          </div>
+          <p class="field-error" id="fields-error" role="alert" hidden></p>
+          <div class="suggestions">
+            <span class="suggestions-label">Quick add:</span>
+            <div class="suggestion-list" id="suggestions"></div>
+          </div>
+          <p class="help" id="fields-help">
+            Use everyday names. Labels shown on the page work too, e.g. “UPC” or “Price (excl. tax)”.
+            Separate several with commas.
+          </p>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="example-btn">Try an example</button>
+          <button type="submit" class="btn btn-primary" id="submit-btn">
+            <span class="btn-label">Extract data</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+      </form>
+
+      <section class="output" id="output" aria-live="polite" aria-busy="false">
+        <!-- Loading -->
+        <div class="card state state-loading" id="state-loading" hidden>
+          <div class="state-head">
+            <span class="spinner spinner-lg" aria-hidden="true"></span>
+            <div>
+              <p class="state-title">Reading the page…</p>
+              <p class="state-text" id="loading-text">Downloading and analysing the page structure.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="cancel-btn">Cancel</button>
+          </div>
+          <div class="skeleton" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div class="card state state-error" id="state-error" hidden>
+          <div class="state-icon" aria-hidden="true">!</div>
+          <div>
+            <p class="state-title" id="error-title">Something went wrong</p>
+            <p class="state-text" id="error-message"></p>
+            <p class="state-hint" id="error-hint"></p>
+          </div>
+        </div>
+
+        <!-- Empty -->
+        <div class="card state state-empty" id="state-empty" hidden>
+          <div class="state-icon" aria-hidden="true">∅</div>
+          <div>
+            <p class="state-title">No matching data found</p>
+            <p class="state-text">The page loaded, but none of your columns matched anything on it.</p>
+            <ul class="tips">
+              <li>Try simpler column names such as “Title”, “Price” or “Link”.</li>
+              <li>Use the exact label shown on the page (e.g. “SKU” or “Release date”).</li>
+              <li>
+                Some sites build their content with JavaScript after the page loads. WebHarvest reads
+                the HTML the server sends, so those pages may appear empty.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="card results" id="state-results" hidden>
+          <div class="results-head">
+            <div>
+              <h2 class="results-title">Your dataset</h2>
+              <p class="results-meta" id="results-meta"></p>
+            </div>
+            <div class="results-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-download="csv">Download CSV</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-download="json">Download JSON</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="copy-btn">Copy</button>
+            </div>
+          </div>
+
+          <div class="notice" id="detection-notice"></div>
+          <ul class="warnings" id="warnings" hidden></ul>
+
+          <div class="coverage" id="coverage" aria-label="How many rows have a value for each column"></div>
+
+          <div class="view-toggle" role="tablist" aria-label="Preview format">
+            <button type="button" role="tab" id="tab-table" aria-selected="true" aria-controls="view-table">Table</button>
+            <button type="button" role="tab" id="tab-json" aria-selected="false" aria-controls="view-json">JSON</button>
+          </div>
+
+          <div class="table-wrap" id="view-table" role="tabpanel" aria-labelledby="tab-table" tabindex="0">
+            <table class="data-table" id="data-table"></table>
+          </div>
+          <pre class="json-view" id="view-json" role="tabpanel" aria-labelledby="tab-json" tabindex="0" hidden></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Only collect data you are allowed to use. Respect each website’s terms of service and
+        <code>robots.txt</code>.
+      </p>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
